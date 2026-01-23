@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FoodBridge | Auth</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- TAB ICON (FAVICON) -->
+    <link rel="icon" href="food.jpg" type="image/png" sizes="32x32">
+
+    <!-- STYLES -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <!-- LOGO -->
+        <img src="./assets/logo.png" alt="FoodBridge Logo" class="logo">
+        <h1>Welcome to FoodBridge</h1>
+        <p class="tagline">Login or create an account</p>
+    </header>
+
+    <!-- AUTH CONTAINER -->
+    <section class="auth-container">
+
+        <!-- TOGGLE BUTTONS -->
+        <div class="auth-toggle">
+            <button id="loginBtn" type="button">Login</button>
+            <button id="signupBtn" type="button">Sign Up</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="loginForm" class="auth-form">
+            <label>Email</label>
+            <input type="email" required placeholder="Enter your email">
+
+            <label>Password</label>
+            <input type="password" required placeholder="Enter password">
+
+            <button type="submit">Login</button>
+        </form>
+
+        <!-- SIGNUP FORM -->
+        <form id="signupForm" class="auth-form hidden">
+            <label>Name</label>
+            <input type="text" required placeholder="Enter your name">
+
+            <label>Email</label>
+            <input type="email" required placeholder="Enter your email">
+
+            <label>Password</label>
+            <input type="password" required placeholder="Create password">
+
+            <label>Role</label>
+            <select id="signupRole" required>
+                <option value="">Select role</option>
+                <option value="donor">Donor</option>
+                <option value="ngo">NGO</option>
+                <option value="compost">Compost Company</option>
+            </select>
+
+            <button type="submit">Create Account</button>
+        </form>
+
+    </section>
+
+    <!-- POPUP MODAL -->
+    <div id="popupModal" class="modal">
+        <div class="modal-content">
+            <p id="modalMessage"></p>
+            <button onclick="closeModal()">OK</button>
+        </div>
+    </div>
+
+    <!-- SCRIPT -->
+    <script src="script.js"></script>
+    <script> 
+        const API = "http://localhost:5001"; // backend URL
+
+    // =====================
+    // LOGIN
+    // =====================
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPassword").value;
+
+      try {
+        const res = await fetch(`${API}/api/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          alert(data.message || "Login failed");
+          return;
+        }
+
+        localStorage.setItem("token", data.token);
+        alert("Login Successful!");
+        window.location.href = "dashboard.html";
+      } catch (err) {
+        console.error(err);
+        alert("Server error. Try again.");
+      }
+    });
+
+    // =====================
+    // SIGNUP
+    // =====================
+    document.getElementById("signupBtn").addEventListener("click", async () => {
+      const name = document.getElementById("signupName").value;
+      const email = document.getElementById("signupEmail").value;
+      const password = document.getElementById("signupPassword").value;
+
+      // ✅ Fixed role for signup
+      const role = "donor"; // change to "ngo" or "compost" if needed
+
+      try {
+        const res = await fetch(`${API}/api/auth/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, password, role })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          alert(data.message || "Signup failed");
+          return;
+        }
+
+        if (data.token) localStorage.setItem("token", data.token);
+
+        alert("Signup Successful!");
+        window.location.href = "dashboard.html";
+      } catch (err) {
+        console.error(err);
+        alert("Server error. Try again.");
+      }
+    });
+  </script>
+</body>
+</html>
+ </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+/* AUTH ONLY STYLES */
+.auth-container {
+    max-width: 420px;
+    margin: 0 auto 40px;
+    background: #ffffff;
+    border: 3px solid #3C8D31;
+    border-radius: 16px;
+    padding: 25px;
+}
+
+.auth-toggle {
+    display: flex;
+    margin-bottom: 20px;
+}
+
+.auth-toggle button {
+    flex: 1;
+    padding: 10px;
+    cursor: pointer;
+    border: none;
+    background: #e8f5e4;
+}
+
+.auth-toggle button.active {
+    background: #3C8D31;
+    color: white;
+}
+
+.hidden {
+    display: none;
+}
