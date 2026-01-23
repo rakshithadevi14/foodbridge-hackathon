@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FoodBridge | Authentication</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- TAB ICON -->
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/logo.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="food.jpg">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <!-- STYLES -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="auth.css">
+</head>
+
+<body>
+
+<noscript>
+    <p style="text-align:center;color:red;">
+        JavaScript is disabled. Please enable it to use this site.
+    </p>
+</noscript>
+
+<!-- HEADER -->
+<header>
+    <img src="./assets/logo.png" alt="FoodBridge Logo" class="logo">
+    <h1>Welcome to FoodBridge</h1>
+    <p class="tagline">Login or create an account</p>
+</header>
+
+<!-- AUTH SECTION -->
+<section class="auth-container">
+
+    <!-- TOGGLE BUTTONS -->
+    <div class="auth-toggle">
+        <button id="loginBtn" class="active" type="button" onclick="showLogin()">Login</button>
+        <button id="signupBtn" type="button" onclick="showSignup()">Sign Up</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <form id="loginForm" class="auth-form" autocomplete="off" action="javascript:void(0)">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" required placeholder="Enter your email">
+
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" required placeholder="Enter password">
+
+        <button type="submit">Login</button>
+    </form>
+
+    <!-- SIGNUP FORM -->
+    <form id="signupForm" class="auth-form hidden" autocomplete="off" action="javascript:void(0)">
+        <label for="signupName">Name</label>
+        <input id="signupName" type="text" required placeholder="Enter your name">
+
+        <label for="signupEmail">Email</label>
+        <input id="signupEmail" type="email" required placeholder="Enter your email">
+
+        <label for="signupPassword">Password</label>
+        <input id="signupPassword" type="password" required placeholder="Create password">
+
+        <button type="submit">Create Account</button>
+    </form>
+
+</section>
+
+<!-- POPUP MODAL -->
+<div id="popupModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-content">
+        <p id="modalMessage"></p>
+        <button type="button" onclick="closeModal()">OK</button>
+    </div>
+</div>
+
+<!-- SCRIPT (NO DEFER HERE) -->
+<script src="script.js"></script>
+<script>
+    async function acceptFood(foodId) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    alert("Please login again");
+    return;
+  }
+
+  try {
+    const res = await fetch(`http://localhost:5001/api/food/claim/${foodId}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      }
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      alert(data.message || "Something went wrong");
+      return;
+    }
+
+    // ✅ THIS IS WHAT WAS MISSING
+    alert(data.message);
+
+    // ✅ Refresh food list automatically
+    location.reload();
+
+  } catch (err) {
+    alert("Server error. Try again.");
+  }
+}
+</script>
+
+</body>
+</html>
