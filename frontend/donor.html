@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Donate Food | FoodBridge</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- TAB ICON -->
+    <link rel="icon" href="food.jpg" type="image/png">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="dashboard-header">
+    <!-- ✅ BACK BUTTON -->
+    <button class="back-btn" onclick="goBack()">⬅ Back</button>
+
+    <img src="./assets/logo.png" alt="FoodBridge Logo" class="logo">
+    <h1>Donate Food</h1>
+    <p class="tagline">Help reduce hunger and food waste</p>
+
+    <!-- 6 DOT MENU (TOP RIGHT) -->
+    <div class="profile-menu">
+        <div class="menu-dots" onclick="toggleProfile(event)">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+        </div>
+
+        <div id="profileDropdown" class="profile-dropdown hidden">
+            <div onclick="go('dashboard.html')">🏠 Home</div>
+            <hr>
+            <div onclick="go('donor.html')">👤 Donor</div>
+            <div onclick="go('ngo.html')">🤝 NGO</div>
+            <div onclick="go('compost.html')">♻️ Compost</div>
+            <div onclick="go('location.html')">📍 Location</div>
+            <hr>
+            <div onclick="logout()">🚪 Logout</div>
+        </div>
+    </div>
+</header>
+
+<!-- DONOR FORM -->
+<section class="form-container">
+    <form id="donorForm" class="donor-form">
+
+        <label>Donor Name</label>
+        <input type="text" required placeholder="Enter your name">
+
+        <label>Food Item</label>
+        <input type="text" required placeholder="Eg: Rice, Bread, Vegetables">
+
+        <label>Quantity</label>
+        <input type="text" required placeholder="Eg: 5 plates, 2 kg">
+
+        <label>Food Condition</label>
+        <select required>
+            <option value="">Select condition</option>
+            <option>Edible</option>
+            <option>Non‑Edible (Compost)</option>
+        </select>
+
+        <label>Pickup Address</label>
+        <textarea rows="3" required placeholder="Enter pickup address"></textarea>
+
+        <button type="submit">Submit Food</button>
+    </form>
+</section>
+
+<!-- SUCCESS POPUP MODAL -->
+<div id="popupModal" class="modal">
+    <div class="modal-content">
+        <h3>✅ Success</h3>
+        <p id="modalMessage">Food submitted successfully!</p>
+        <button onclick="closeModal()">OK</button>
+    </div>
+</div>
+
+<!-- SCRIPT -->
+<script src="script.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const donorForm = document.getElementById("donorForm");
+
+    if (donorForm) {
+        donorForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            showModal("🍱 Food submitted successfully!");
+            donorForm.reset();
+        });
+    }
+});
+</script>
+
+</body>
+</html>
