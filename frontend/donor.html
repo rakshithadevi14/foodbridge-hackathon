@@ -1,99 +1,156 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Donate Food | FoodBridge</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <title>Restaurant Food Donation | FoodBridge</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- TAB ICON -->
-    <link rel="icon" href="food.jpg" type="image/png">
+  <link rel="icon" href="food.jpg" type="image/png" />
+  <link rel="stylesheet" href="style.css" />
 
-    <link rel="stylesheet" href="style.css">
+  <!-- LEAFLET -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- SOCKET.IO -->
+  <script src="http://localhost:5000/socket.io/socket.io.js"></script>
 </head>
 
 <body>
 
-<!-- HEADER -->
 <header class="dashboard-header">
-    <!-- ✅ BACK BUTTON -->
-    <button class="back-btn" onclick="goBack()">⬅ Back</button>
-
-    <img src="./assets/logo.png" alt="FoodBridge Logo" class="logo">
-    <h1>Donate Food</h1>
-    <p class="tagline">Help reduce hunger and food waste</p>
-
-    <!-- 6 DOT MENU (TOP RIGHT) -->
-    <div class="profile-menu">
-        <div class="menu-dots" onclick="toggleProfile(event)">
-            <span></span><span></span><span></span>
-            <span></span><span></span><span></span>
-            <span></span><span></span><span></span>
-        </div>
-
-        <div id="profileDropdown" class="profile-dropdown hidden">
-            <div onclick="go('dashboard.html')">🏠 Home</div>
-            <hr>
-            <div onclick="go('donor.html')">👤 Donor</div>
-            <div onclick="go('ngo.html')">🤝 NGO</div>
-            <div onclick="go('compost.html')">♻️ Compost</div>
-            <div onclick="go('location.html')">📍 Location</div>
-            <hr>
-            <div onclick="logout()">🚪 Logout</div>
-        </div>
-    </div>
+  <button class="back-btn" onclick="goBack()">⬅ Back</button>
+  <img src="./assets/logo.png" class="logo" />
+  <h1>Restaurant Food Donation</h1>
+  <p class="tagline">Live tracking after NGO accepts food</p>
 </header>
 
-<!-- DONOR FORM -->
+<!-- MAP INFO -->
+<p id="mapHint" style="text-align:center;color:#666;">
+  📍 Waiting for NGO / Compost to accept food...
+</p>
+
+<!-- MAP -->
+<div
+  id="map"
+  style="height:400px;margin:20px;border-radius:10px;display:none;"
+></div>
+
+<!-- FORM -->
 <section class="form-container">
-    <form id="donorForm" class="donor-form">
+  <form id="donorForm" class="donor-form">
 
-        <label>Donor Name</label>
-        <input type="text" required placeholder="Enter your name">
+    <label>Restaurant Name</label>
+    <input id="restaurantName" required />
 
-        <label>Food Item</label>
-        <input type="text" required placeholder="Eg: Rice, Bread, Vegetables">
+    <label>Food Item</label>
+    <input id="foodItem" required />
 
-        <label>Quantity</label>
-        <input type="text" required placeholder="Eg: 5 plates, 2 kg">
+    <label>Quantity (kg)</label>
+    <input type="number" id="quantity" min="3" required />
 
-        <label>Food Condition</label>
-        <select required>
-            <option value="">Select condition</option>
-            <option>Edible</option>
-            <option>Non‑Edible (Compost)</option>
-        </select>
+    <label>Food Condition</label>
+    <select id="foodCondition" required>
+      <option value="">Select</option>
+      <option value="edible">Edible</option>
+      <option value="non-edible">Non‑Edible</option>
+    </select>
 
-        <label>Pickup Address</label>
-        <textarea rows="3" required placeholder="Enter pickup address"></textarea>
+    <label>Pickup Address</label>
+    <textarea id="pickupAddress" required></textarea>
 
-        <button type="submit">Submit Food</button>
-    </form>
+    <label>GST Number</label>
+    <input id="gstNumber" pattern="[0-9A-Z]{15}" required />
+
+    <button type="submit">Submit Food</button>
+  </form>
 </section>
 
-<!-- SUCCESS POPUP MODAL -->
-<div id="popupModal" class="modal">
-    <div class="modal-content">
-        <h3>✅ Success</h3>
-        <p id="modalMessage">Food submitted successfully!</p>
-        <button onclick="closeModal()">OK</button>
-    </div>
+<!-- MODAL -->
+<div id="popupModal" class="modal hidden">
+  <div class="modal-content">
+    <p id="modalMessage"></p>
+    <button onclick="closeModal()">OK</button>
+  </div>
 </div>
 
-<!-- SCRIPT -->
 <script src="script.js"></script>
 
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-    const donorForm = document.getElementById("donorForm");
+/* ===============================
+   SOCKET + MAP (STEP‑4 FINAL)
+================================ */
 
-    if (donorForm) {
-        donorForm.addEventListener("submit", function (e) {
-            e.preventDefault();
-            showModal("🍱 Food submitted successfully!");
-            donorForm.reset();
-        });
-    }
+const socket = io("http://localhost:5000");
+
+let map = null;
+let marker = null;
+let activeFoodId = null; // ✅ VERY IMPORTANT
+
+/* INIT MAP */
+function initMap() {
+  map = L.map("map").setView([20.5937, 78.9629], 5);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "© OpenStreetMap"
+  }).addTo(map);
+}
+
+/* WHEN NGO ACCEPTS FOOD */
+socket.on("foodUpdated", (food) => {
+  if (food.status === "claimed") {
+    activeFoodId = food._id; // ✅ SAVE FOOD ID
+
+    document.getElementById("map").style.display = "block";
+    document.getElementById("mapHint").innerText =
+      "🚚 NGO is on the way – Live location below";
+
+    if (!map) initMap();
+
+    console.log("✅ Tracking food:", activeFoodId);
+  }
 });
+
+/* ===============================
+   🔴 STEP‑4: LIVE LOCATION
+================================ */
+socket.on("locationUpdated", ({ foodId, location }) => {
+
+  // ❗ SHOW ONLY THIS FOOD LOCATION
+  if (foodId !== activeFoodId) return;
+  if (!location) return;
+
+  const { lat, lng } = location;
+
+  console.log("📍 Live location received:", lat, lng);
+
+  if (!map) initMap();
+
+  if (!marker) {
+    marker = L.marker([lat, lng]).addTo(map);
+  } else {
+    marker.setLatLng([lat, lng]);
+  }
+
+  map.setView([lat, lng], 15);
+});
+
+/* HELPERS */
+function showModal(msg) {
+  document.getElementById("modalMessage").innerText = msg;
+  document.getElementById("popupModal").classList.remove("hidden");
+}
+
+function closeModal() {
+  document.getElementById("popupModal").classList.add("hidden");
+}
+
+function goBack() {
+  window.location.href = "index.html";
+}
 </script>
 
 </body>

@@ -1,100 +1,165 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Compost Collection | FoodBridge</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <title>Compost Collection | FoodBridge</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- TAB ICON -->
-    <link rel="icon" href="food.jpg" type="image/png">
-    <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="food.jpg" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY"></script>
+
 </head>
 
 <body>
 
 <!-- HEADER -->
 <header class="dashboard-header">
-    <img src="./assets/logo.png" alt="FoodBridge Logo" class="logo">
-    <h1>Compost Collection</h1>
-    <p class="tagline">Turning food waste into sustainable resources</p>
+  <img src="./assets/logo.png" alt="FoodBridge Logo" class="logo">
+  <h1>Compost Collection</h1>
+  <p class="tagline">Turning food waste into sustainable resources</p>
 
-    <!-- 🔙 BACK BUTTON (TOP LEFT) -->
-    <button class="back-btn" onclick="goBack()">⬅ Back</button>
-
-    <!-- 9 DOT MENU (TOP RIGHT) -->
-    <div class="profile-menu">
-        <div class="menu-dots" onclick="toggleProfile(event)">
-            <span></span><span></span><span></span>
-            <span></span><span></span><span></span>
-            <span></span><span></span><span></span>
-        </div>
-
-        <div id="profileDropdown" class="profile-dropdown hidden">
-            <div onclick="go('dashboard.html')">🏠 Home</div>
-            <hr>
-            <div onclick="go('donor.html')">👤 Donor</div>
-            <div onclick="go('ngo.html')">🤝 NGO</div>
-            <div onclick="go('compost.html')">♻️ Compost</div>
-            <div onclick="go('location.html')">📍 Location</div>
-            <hr>
-            <div onclick="logout()">🚪 Logout</div>
-        </div>
-    </div>
+  <button class="back-btn" onclick="goBack()">⬅ Back</button>
 </header>
 
 <!-- EMPTY STATE -->
 <div id="emptyState" class="empty-state">
-    🍽️ No donations available right now<br>
-    Please check back later.
+  ♻️ No compost food available right now<br>
+  Please check back later.
 </div>
 
 <!-- COMPOST DASHBOARD -->
-<section class="dashboard">
-
-    <div class="food-card non-edible">
-        <span class="label compost">Compost</span>
-        <h3>Cooked Rice</h3>
-        <p><b>Quantity:</b> 8 kg</p>
-        <p><b>Status:</b> Spoiled</p>
-        <p><b>Location:</b> Hostel Area</p>
-        <button onclick="collectWaste()">Collect Waste</button>
-    </div>
-
-    <div class="food-card non-edible">
-        <span class="label compost">Compost</span>
-        <h3>Vegetable Waste</h3>
-        <p><b>Quantity:</b> 5 kg</p>
-        <p><b>Status:</b> Spoiled</p>
-        <p><b>Location:</b> Market Yard</p>
-        <button onclick="collectWaste()">Collect Waste</button>
-    </div>
-
-    <div class="food-card non-edible">
-        <span class="label compost">Compost</span>
-        <h3>Expired Bread</h3>
-        <p><b>Quantity:</b> 12 packets</p>
-        <p><b>Status:</b> Non‑Edible</p>
-        <p><b>Location:</b> Bakery Zone</p>
-        <button onclick="collectWaste()">Collect Waste</button>
-    </div>
-
-</section>
+<section id="compostFoodContainer" class="dashboard"></section>
 
 <!-- POPUP MODAL -->
 <div id="popupModal" class="modal hidden">
-    <div class="modal-content">
-        <p id="modalMessage"></p>
-        <button onclick="closeModal()">OK</button>
-    </div>
+  <div class="modal-content">
+    <p id="modalMessage"></p>
+    <button onclick="closeModal()">OK</button>
+  </div>
 </div>
+
+<!-- SOCKET.IO CLIENT -->
+<script src="http://localhost:5000/socket.io/socket.io.js"></script>
 
 <!-- COMMON SCRIPT -->
 <script src="script.js"></script>
 
 <script>
-function collectWaste() {
-    showModal("♻️ Waste collected successfully!");
+/* ===============================
+   SOCKET CONNECTION
+================================ */
+const socket = io("http://localhost:5000");
+
+/* ===============================
+   STEP 3: LOAD COMPOST FOOD
+================================ */
+async function loadCompostFood() {
+  try {
+    const res = await fetch("http://localhost:5000/api/food/compost");
+    const compostFood = await res.json();
+
+    const container = document.getElementById("compostFoodContainer");
+    const emptyState = document.getElementById("emptyState");
+
+    container.innerHTML = "";
+
+    if (!compostFood.length) {
+      emptyState.style.display = "block";
+      return;
+    }
+
+    emptyState.style.display = "none";
+
+    compostFood.forEach(food => {
+      const card = document.createElement("div");
+      card.className = "food-card non-edible";
+
+      card.innerHTML = `
+        <span class="label compost">Compost</span>
+        <h3>${food.foodItem}</h3>
+        <p><b>Restaurant:</b> ${food.restaurantName}</p>
+        <p><b>Quantity:</b> ${food.quantity} kg</p>
+        <p><b>Address:</b> ${food.address}</p>
+        <button onclick="collectWaste('${food._id}')">
+          Collect Waste
+        </button>
+      `;
+
+      container.appendChild(card);
+    });
+
+  } catch (err) {
+    console.error("Failed to load compost food", err);
+  }
 }
+
+/* ===============================
+   STEP 2: LIVE LOCATION (COMPOST)
+================================ */
+function startLiveLocation(foodId) {
+  if (!navigator.geolocation) {
+    alert("Geolocation not supported");
+    return;
+  }
+
+  navigator.geolocation.watchPosition(
+    (pos) => {
+      const location = {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude
+      };
+
+      socket.emit("sendLocation", {
+        foodId,
+        location
+      });
+    },
+    (err) => {
+      console.error("Location error:", err);
+    },
+    { enableHighAccuracy: true }
+  );
+}
+
+/* ===============================
+   COLLECT WASTE
+================================ */
+async function collectWaste(id) {
+  try {
+    const res = await fetch(
+      `http://localhost:5000/api/food/claim/${id}`,
+      { method: "PUT" }
+    );
+
+    const data = await res.json();
+    showModal(data.message || "Waste collected");
+
+    // ✅ START LIVE LOCATION AFTER COLLECT
+    startLiveLocation(id);
+
+    loadCompostFood();
+
+  } catch (err) {
+    showModal("Error collecting waste");
+  }
+}
+
+/* ===============================
+   REAL‑TIME SOCKET.IO
+================================ */
+socket.on("foodAdded", (food) => {
+  if (food.target === "compost" && food.status === "available") {
+    loadCompostFood();
+  }
+});
+
+socket.on("foodUpdated", () => {
+  loadCompostFood();
+});
+
+/* INITIAL LOAD */
+loadCompostFood();
 </script>
 
 </body>
