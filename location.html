@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FoodBridge | Location</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="food.jpg" type="image/png">
+
+    <!-- GOOGLE MAPS API -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY"></script>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="dashboard-header">
+    <h1>Select Location</h1>
+    <p class="tagline">Choose from map or enter manually</p>
+
+    <!-- 🔙 BACK BUTTON (TOP LEFT) -->
+    <button class="back-btn" onclick="goBack()">⬅ Back</button>
+</header>
+
+<!-- LOCATION SECTION -->
+<section class="location-container">
+
+    <!-- MAP -->
+    <div id="map" style="width:100%; height:300px;"></div>
+
+    <!-- ADDRESS FORM -->
+    <form id="addressForm" class="auth-form">
+        <input type="text" id="addrName" placeholder="Location Name (Home / Office)" required>
+        <textarea id="fullAddress" placeholder="Full Address" required></textarea>
+        <input type="text" id="city" placeholder="City" required>
+        <input type="text" id="state" placeholder="State" required>
+        <input type="text" id="pincode" placeholder="Pincode" required>
+
+        <button type="submit">Save Address</button>
+    </form>
+
+    <!-- SAVED ADDRESSES -->
+    <h3>Saved Addresses</h3>
+    <div id="addressList"></div>
+
+</section>
+
+<!-- COMMON SCRIPT -->
+<script src="script.js"></script>
+
+</body>
+</html>
