@@ -1,0 +1,33 @@
+
+> foodbridge-backend@1.0.0 start
+> node server.js
+
+Server running on port 5001 🔥
+MongoDB connected ✅
+📡 Client connected: MDjyqtblhV8mO-s1AAAB
+🛡️ Role Check: User role is 'restaurant', Required roles are [restaurant]
+🛡️ Role Check: User role is 'ngo', Required roles are [ngo]
+🛡️ Role Check: User role is 'ngo', Required roles are [ngo]
+📡 Client disconnected: MDjyqtblhV8mO-s1AAAB
+🛡️ Role Check: User role is 'ngo', Required roles are [ngo]
+📡 Client connected: aTTsEdn4zISZgMDuAAAD
+📡 Client disconnected: aTTsEdn4zISZgMDuAAAD
+🛡️ Role Check: User role is 'ngo', Required roles are [ngo]
+📡 Client connected: 1qTqKbObVCfolA02AAAF
+📡 Client disconnected: 1qTqKbObVCfolA02AAAF
+🛡️ Role Check: User role is 'ngo', Required roles are [ngo]
+📡 Client connected: KNVIQo-busUDEAvKAAAH
+📡 Client disconnected: KNVIQo-busUDEAvKAAAH
+🛡️ Role Check: User role is 'ngo', Required roles are [ngo]
+📡 Client connected: kHL2TeCD6UYwj-6gAAAJ
+📡 Client disconnected: kHL2TeCD6UYwj-6gAAAJ
+🛡️ Role Check: User role is 'ngo', Required roles are [ngo]
+📡 Client connected: LMbanNbv_v1Lcdr7AAAL
+📡 Client disconnected: LMbanNbv_v1Lcdr7AAAL
+🛡️ Role Check: User role is 'ngo', Required roles are [ngo]
+📡 Client connected: 6clVKEnVQKjhKehlAAAN
+🛡️ Role Check: User role is 'restaurant', Required roles are [restaurant]
+🛡️ Role Check: User role is 'restaurant', Required roles are [restaurant]
+📡 Client disconnected: 6clVKEnVQKjhKehlAAAN
+📡 Client connected: BLwdtrSTG2kwKjh2AAAP
+📡 Client disconnected: BLwdtrSTG2kwKjh2AAAP

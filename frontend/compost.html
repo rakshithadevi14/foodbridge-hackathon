@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compost Facility Dashboard | FoodBridge</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #1DB954;
+      --dark: #0A0E27;
+      --light: #F8FAFC;
+      --accent: #FFB800;
+      --compost-green: #43e97b;
+      --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --gradient-2: linear-gradient(135deg, #1DB954 0%, #0E8E3E 100%);
+      --gradient-compost: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--dark);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Animated Background */
+    .auth-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .gradient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.4;
+      animation: float 10s ease-in-out infinite;
+    }
+
+    .orb1 {
+      width: 400px;
+      height: 400px;
+      background: var(--gradient-compost);
+      top: -10%;
+      right: -5%;
+    }
+
+    .orb2 {
+      width: 350px;
+      height: 350px;
+      background: var(--gradient-2);
+      bottom: -5%;
+      left: -5%;
+      animation-delay: 2s;
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translate(0, 0) scale(1);
+      }
+
+      50% {
+        transform: translate(20px, -20px) scale(1.1);
+      }
+    }
+
+    /* Main Container */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    /* Header */
+    .header {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 24px 32px;
+      margin-bottom: 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .logo {
+      font-size: 28px;
+      font-weight: 700;
+      background: var(--gradient-compost);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: var(--gradient-compost);
+      color: white;
+      box-shadow: 0 8px 24px rgba(67, 233, 123, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(67, 233, 123, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--light);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+
+    /* Page Title */
+    .page-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .page-title {
+      font-size: 48px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff 0%, var(--compost-green) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+
+    .page-subtitle {
+      color: rgba(248, 250, 252, 0.6);
+      font-size: 18px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 32px;
+      text-align: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--compost-green);
+      box-shadow: 0 18px 50px rgba(67, 233, 123, 0.25);
+    }
+
+    .stat-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .stat-label {
+      color: rgba(248, 250, 252, 0.6);
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .stat-value {
+      font-size: 36px;
+      font-weight: 700;
+      background: var(--gradient-compost);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Content Card */
+    .content-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      margin-bottom: 32px;
+    }
+
+    .content-card h2 {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--light);
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #fff 0%, var(--compost-green) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .content-card p {
+      color: rgba(248, 250, 252, 0.6);
+      font-size: 16px;
+      line-height: 1.8;
+      margin-bottom: 24px;
+    }
+
+    /* Waste Collection Grid */
+    .waste-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .waste-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 28px;
+      transition: all 0.3s ease;
+    }
+
+    .waste-card:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--compost-green);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(67, 233, 123, 0.2);
+    }
+
+    .waste-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .waste-icon {
+      font-size: 36px;
+    }
+
+    .waste-badge {
+      background: rgba(67, 233, 123, 0.2);
+      color: var(--compost-green);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .waste-title {
+      color: var(--light);
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .waste-detail {
+      color: rgba(248, 250, 252, 0.5);
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .waste-detail strong {
+      color: rgba(248, 250, 252, 0.8);
+    }
+
+    .collect-btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 16px;
+      background: var(--gradient-compost);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .collect-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(67, 233, 123, 0.4);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+      }
+
+      .page-title {
+        font-size: 36px;
+      }
+
+      .stats-grid,
+      .waste-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .content-card {
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Animated Background -->
+  <div class="auth-bg">
+    <div class="gradient-orb orb1"></div>
+    <div class="gradient-orb orb2"></div>
+  </div>
+
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">♻️ FoodBridge Compost</div>
+      <div class="header-actions">
+        <button class="btn btn-secondary" onclick="window.location.href='landing.html'">Home</button>
+        <button class="btn btn-secondary" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <!-- Page Title -->
+    <div class="page-header">
+      <h1 class="page-title">Compost Facility Dashboard</h1>
+      <p class="page-subtitle">Transform organic waste into sustainable resources</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-icon">♻️</span>
+        <div class="stat-label">Collections</div>
+        <div class="stat-value">142</div>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-icon">📦</span>
+        <div class="stat-label">Waste Collected (kg)</div>
+        <div class="stat-value">3,287</div>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-icon">🌱</span>
+        <div class="stat-label">Compost Produced (kg)</div>
+        <div class="stat-value">2,460</div>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-icon">🌍</span>
+        <div class="stat-label">CO₂ Prevented (kg)</div>
+        <div class="stat-value">6,574</div>
+      </div>
+    </div>
+
+    <!-- Available Waste Collections -->
+    <div class="content-card">
+      <h2>Available Waste Collections</h2>
+      <p>Collect non-edible organic waste from restaurants and convert it into nutrient-rich compost.</p>
+
+      <div class="waste-grid">
+        <div class="waste-card">
+          <div class="waste-header">
+            <span class="waste-icon">🥬</span>
+            <span class="waste-badge">Available</span>
+          </div>
+          <div class="waste-title">Vegetable Scraps</div>
+          <div class="waste-detail"><strong>Restaurant:</strong> Green Bistro</div>
+          <div class="waste-detail"><strong>Quantity:</strong> 45 kg</div>
+          <div class="waste-detail"><strong>Location:</strong> Downtown Area</div>
+          <div class="waste-detail"><strong>Type:</strong> Food waste, peels</div>
+          <button class="collect-btn">Schedule Collection</button>
+        </div>
+
+        <div class="waste-card">
+          <div class="waste-header">
+            <span class="waste-icon">🍃</span>
+            <span class="waste-badge">Available</span>
+          </div>
+          <div class="waste-title">Organic Waste Mix</div>
+          <div class="waste-detail"><strong>Restaurant:</strong> Pasta Palace</div>
+          <div class="waste-detail"><strong>Quantity:</strong> 32 kg</div>
+          <div class="waste-detail"><strong>Location:</strong> North District</div>
+          <div class="waste-detail"><strong>Type:</strong> Mixed organic</div>
+          <button class="collect-btn">Schedule Collection</button>
+        </div>
+
+        <div class="waste-card">
+          <div class="waste-header">
+            <span class="waste-icon">🌾</span>
+            <span class="waste-badge">Available</span>
+          </div>
+          <div class="waste-title">Coffee Grounds & Filters</div>
+          <div class="waste-detail"><strong>Restaurant:</strong> Café Culture</div>
+          <div class="waste-detail"><strong>Quantity:</strong> 28 kg</div>
+          <div class="waste-detail"><strong>Location:</strong> West End</div>
+          <div class="waste-detail"><strong>Type:</strong> Coffee waste</div>
+          <button class="collect-btn">Schedule Collection</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Impact Info -->
+    <div class="content-card">
+      <h2>Environmental Impact</h2>
+      <p>Your composting efforts are making a real difference! By collecting and processing organic waste, you're
+        preventing methane emissions from landfills and creating valuable soil amendments for sustainable agriculture.
+      </p>
+
+      <div class="stats-grid" style="margin-top: 24px;">
+        <div class="stat-card">
+          <span class="stat-icon">🌳</span>
+          <div class="stat-label">Trees Equivalent</div>
+          <div class="stat-value">87</div>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-icon">💧</span>
+          <div class="stat-label">Water Saved (L)</div>
+          <div class="stat-value">12,450</div>
+        </div>
+
+        <div class="stat-card">
+          <span class="stat-icon">🌿</span>
+          <div class="stat-label">Soil Enriched (m³)</div>
+          <div class="stat-value">246</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); z-index: 1000; backdrop-filter: blur(10px);">
+    <div
+      style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 24px; padding: 40px; max-width: 400px; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);">
+      <div style="font-size: 64px; margin-bottom: 16px;">✅</div>
+      <p id="modalMessage" style="color: var(--light); font-size: 18px; margin-bottom: 24px; line-height: 1.6;"></p>
+      <button onclick="closeModal()" class="btn btn-primary">OK</button>
+    </div>
+  </div>
+
+  <script>
+    function logout() {
+      localStorage.clear();
+      window.location.href = 'auth.html';
+    }
+
+    function showModal(message) {
+      document.getElementById('modalMessage').textContent = message;
+      document.getElementById('modal').style.display = 'block';
+    }
+
+    function closeModal() {
+      document.getElementById('modal').style.display = 'none';
+    }
+
+    // Add click handlers to all collection buttons
+    document.addEventListener('DOMContentLoaded', () => {
+      const collectButtons = document.querySelectorAll('.collect-btn');
+      collectButtons.forEach((btn, index) => {
+        btn.addEventListener('click', () => {
+          const wasteCard = btn.closest('.waste-card');
+          const wasteTitle = wasteCard.querySelector('.waste-title').textContent;
+          showModal(`Collection scheduled successfully!\n\nYou've scheduled collection for: ${wasteTitle}\n\nOur team will contact you shortly with pickup details.`);
+        });
+      });
+    });
+
+    // Parallax mouse effect
+    document.addEventListener('mousemove', (e) => {
+      const orbs = document.querySelectorAll('.gradient-orb');
+      const mouseX = e.clientX / window.innerWidth;
+      const mouseY = e.clientY / window.innerHeight;
+
+      orbs.forEach((orb, index) => {
+        const speed = (index + 1) * 15;
+        const x = (mouseX - 0.5) * speed;
+        const y = (mouseY - 0.5) * speed;
+        orb.style.transform = `translate(${x}px, ${y}px)`;
+      });
+    });
+
+    // Close modal when clicking outside
+    document.getElementById('modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'modal') {
+        closeModal();
+      }
+    });
+  </script>
+</body>
+
+</html>
